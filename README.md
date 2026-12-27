@@ -18,7 +18,7 @@ An automated, smart calendar widget designed specifically for the [Tabliss](http
     * **Pink**: Today's date and Kuwait-specific holidays.
     * **Purple**: US holidays and weekend headers.
     * **Yellow Star**: Paydays.
-* **Kuwait-Specific Logic**: Configured to recognize **Friday and Saturday** as weekends.
+* **Weekend Days**: Marks **Saturday and Sunday** as the weekend. Change `weekend_columns` to use other days.
 * **Zero-Maintenance**: GitHub Actions runs the script daily just after midnight Central time to ensure the "Today" highlight is always accurate.
 
 ---
@@ -59,7 +59,7 @@ The script now uses a `CalendarConfig` dataclass. You can modify these values di
 | `payday_anchor` | `2026-01-02` | Any one regular payday. The rest are counted from it. |
 | `payday_interval_days` | `14` | Days between paydays. |
 | `fade_opacity` | `0.62` | The idle transparency of the widget. |
-| `weekend_columns` | `{5, 6}` | Set to `{5, 6}` for Fri/Sat or `{6, 0}` for Sat/Sun. |
+| `weekend_columns` | `{6, 0}` | Set to `{6, 0}` for Sat/Sun or `{5, 6}` for Fri/Sat. |
 
 ---
 

@@ -45,7 +45,7 @@ class CalendarConfig:
 
     # Layout behavior
     first_weekday: int = 6
-    weekend_columns: set[int] = frozenset({5, 6})  # Friday=5, Saturday=6
+    weekend_columns: set[int] = frozenset({6, 0})  # Saturday=6, Sunday=0
 
     # Paydays: any one regular payday, and the number of days between them
     payday_anchor: datetime.date = datetime.date(2026, 1, 2)
