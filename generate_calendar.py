@@ -7,7 +7,7 @@ import base64
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Set
+from typing import Optional
 
 @dataclass(frozen=True)
 class CalendarConfig:
@@ -28,7 +28,6 @@ class CalendarConfig:
     pink: str = "#ff79c6"                    # Today + Kuwait holidays
     purple: str = "#bd93f9"                  # US holidays & weekend headers
     cyan_low: str = "rgba(139, 233, 253, 0.12)"
-    payday_star: str = "#f1fa8c"
 
     # Visual tuning
     col_width: int = 40
@@ -47,29 +46,8 @@ class CalendarConfig:
     first_weekday: int = 6
     weekend_columns: set[int] = frozenset({6, 0})  # Saturday=6, Sunday=0
 
-    # Paydays: any one regular payday, and the number of days between them
-    payday_anchor: datetime.date = datetime.date(2026, 1, 2)
-    payday_interval_days: int = 14
-
 
 DEFAULT_CONFIG = CalendarConfig()
-
-
-def get_paydays(start: datetime.date, end: datetime.date, us_hols, config: CalendarConfig) -> Set[datetime.date]:
-    """Return paydays from start to end. A payday on a US holiday moves to the day before."""
-    interval = config.payday_interval_days
-    one_day = datetime.timedelta(days=1)
-    scheduled = start + datetime.timedelta(days=(config.payday_anchor - start).days % interval)
-    paydays: Set[datetime.date] = set()
-    # Look one interval past the end, since a holiday can pull a payday back into range.
-    while scheduled <= end + datetime.timedelta(days=interval):
-        payday = scheduled
-        while us_hols is not None and payday in us_hols:
-            payday -= one_day
-        if start <= payday <= end:
-            paydays.add(payday)
-        scheduled += datetime.timedelta(days=interval)
-    return paydays
 
 
 def generate_calendar_css(
@@ -149,8 +127,6 @@ def generate_calendar_css(
         # Grid
         cal = calendar.Calendar(firstweekday=config.first_weekday)
         month_days = cal.monthdayscalendar(yr, m)
-        last_day = calendar.monthrange(yr, m)[1]
-        paydays = get_paydays(datetime.date(yr, m, 1), datetime.date(yr, m, last_day), us_hols, config)
         today_day = now.day if is_current and yr == now.year and m == now.month else None
 
         for row_idx, week in enumerate(month_days):
@@ -163,7 +139,6 @@ def generate_calendar_css(
 
                 is_today = (day_num == today_day)
                 is_weekend = col_idx in config.weekend_columns
-                is_payday = datetime.date(yr, m, day_num) in paydays
 
                 holiday_name = None
                 holiday_country = None
@@ -199,15 +174,6 @@ def generate_calendar_css(
                     f'<text x="{cx}" y="{cy + config.text_dy}" font-family="Courier New, monospace" '
                     f'font-size="16" font-weight="bold" fill="{text_color}" text-anchor="middle">{day_num}</text>'
                 )
-
-                # Payday star
-                if is_payday:
-                    star_x = cx + 12
-                    star_y = cy + config.text_dy - 2
-                    svg_lines.append(
-                        f'<text x="{star_x}" y="{star_y}" font-family="Courier New, monospace" '
-                        f'font-size="14" fill="{config.payday_star}" text-anchor="middle">★</text>'
-                    )
 
     # First calendar (current month)
     add_calendar(base_y=0, m=month, yr=year, is_current=True)
