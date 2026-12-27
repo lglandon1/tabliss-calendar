@@ -25,7 +25,7 @@ class CalendarConfig:
     bg_card: str = "#2e3440"                 # Slightly lighter/darker for contrast
     border_card: str = "#4c566a"             # Softer border for cards
     fg: str = "#f8f8f2"
-    pink: str = "#ff79c6"                    # Today + Kuwait holidays
+    pink: str = "#ff79c6"                    # Today
     purple: str = "#bd93f9"                  # US holidays & weekend headers
     cyan_low: str = "rgba(139, 233, 253, 0.12)"
 
@@ -66,14 +66,9 @@ def generate_calendar_css(
         import holidays
         holidays_available = True
         us_hols = holidays.US(years=year)
-        kw_hols = None
-        try:
-            kw_hols = holidays.KW(years=[year, year + 1, year + 2])
-        except (AttributeError, NotImplementedError):
-            warnings.warn("Kuwait holidays not supported in this version.", ImportWarning)
     except ImportError:
         holidays_available = False
-        us_hols = kw_hols = None
+        us_hols = None
         warnings.warn("'holidays' library not installed.", ImportWarning)
 
     total_height = (config.single_calendar_height * 2) + config.gap_between_calendars
@@ -141,19 +136,13 @@ def generate_calendar_css(
                 is_weekend = col_idx in config.weekend_columns
 
                 holiday_name = None
-                holiday_country = None
                 if holidays_available:
                     date = datetime.date(yr, m, day_num)
-                    if kw_hols and date in kw_hols:
-                        holiday_name = kw_hols.get(date)
-                        holiday_country = "KW"
-                    elif us_hols and date in us_hols:
-                        holiday_name = us_hols.get(date)
-                        holiday_country = "US"
+                    holiday_name = us_hols.get(date)
 
                 # Background rect
                 if holiday_name or is_weekend:
-                    fill = config.pink if holiday_country == "KW" else config.purple if holiday_name else config.cyan_low
+                    fill = config.purple if holiday_name else config.cyan_low
                     opacity = config.holiday_opacity if holiday_name else config.weekend_opacity
                     svg_lines.append(
                         f'<rect x="{cx - config.cell_size / 2}" y="{cy - config.cell_size / 2 + 2}" '
@@ -191,8 +180,7 @@ def generate_calendar_css(
     # Today's holiday note (bottom of first calendar only)
     if holidays_available and now.month == month and now.year == year:
         today_date = datetime.date(year, month, now.day)
-        today_holiday = kw_hols.get(today_date) if kw_hols and today_date in kw_hols else \
-                        us_hols.get(today_date) if us_hols and today_date in us_hols else None
+        today_holiday = us_hols.get(today_date)
         if today_holiday:
             note_y = config.single_calendar_height - 20
             svg_lines.append(

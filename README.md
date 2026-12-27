@@ -14,7 +14,7 @@ An automated, smart calendar widget designed specifically for the [Tabliss](http
 
 * **Dracula Theme**: Features the official Dracula color palette (Pink for today, Purple for holidays, Cyan for weekends).
 * **Smart Highlighting**: 
-    * **Pink**: Today's date and Kuwait-specific holidays.
+    * **Pink**: Today's date.
     * **Purple**: US holidays and weekend headers.
 * **Weekend Days**: Marks **Saturday and Sunday** as the weekend. Change `weekend_columns` to use other days.
 * **Zero-Maintenance**: GitHub Actions runs the script daily just after midnight Central time to ensure the "Today" highlight is always accurate.
