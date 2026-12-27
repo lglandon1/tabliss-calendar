@@ -7,7 +7,7 @@ An automated, smart calendar widget designed specifically for the [Tabliss](http
 ## :rocket: New in this Version
 
 * **Dual-Month View**: Displays both the current month and the upcoming month as distinct, vertically stacked cards.
-* **Payday Tracking**: Includes a specialized `paydays_2026` dictionary that marks paydays with a yellow star (★).
+* **Payday Tracking**: Marks every-other-Friday paydays with a yellow star (★). A payday that lands on a US holiday moves to the day before. Dates are worked out from `payday_anchor`, so there is no yearly list to update.
 * **Enhanced Layout**: Built with a clean background card system, border radii, and improved spacing logic.
 * **Object-Oriented Config**: All visual parameters (colors, dimensions, opacity) are now managed via a `CalendarConfig` dataclass for easier tweaking.
 
@@ -40,7 +40,7 @@ To allow the script to save the generated `calendar.css` back to your repository
 2.  Add a **Custom CSS** widget.
 3.  Paste the following line (replace with your actual username/repo):
     ```css
-    @import url('[https://lglandon1.github.io/tabliss-calendar/calendar.css](https://lglandon1.github.io/tabliss-calendar/calendar.css)');
+    @import url('https://lglandon1.github.io/tabliss-calendar/calendar.css');
     ```
     *Note: Use `.../calendar.css?v=1` to force a refresh if the browser caches the old version.*
 
@@ -56,6 +56,8 @@ The script now uses a `CalendarConfig` dataclass. You can modify these values di
 | `gap_between_calendars` | `60` | Vertical space between the two month cards. |
 | `bg_card` | `#2e3440` | Background color of the individual month cards. |
 | `payday_star` | `#f1fa8c` | Color of the payday star (Dracula Yellow). |
+| `payday_anchor` | `2026-01-02` | Any one regular payday. The rest are counted from it. |
+| `payday_interval_days` | `14` | Days between paydays. |
 | `fade_opacity` | `0.62` | The idle transparency of the widget. |
 | `weekend_columns` | `{5, 6}` | Set to `{5, 6}` for Fri/Sat or `{6, 0}` for Sat/Sun. |
 

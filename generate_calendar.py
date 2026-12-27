@@ -47,8 +47,29 @@ class CalendarConfig:
     first_weekday: int = 6
     weekend_columns: set[int] = frozenset({5, 6})  # Friday=5, Saturday=6
 
+    # Paydays: any one regular payday, and the number of days between them
+    payday_anchor: datetime.date = datetime.date(2026, 1, 2)
+    payday_interval_days: int = 14
+
 
 DEFAULT_CONFIG = CalendarConfig()
+
+
+def get_paydays(start: datetime.date, end: datetime.date, us_hols, config: CalendarConfig) -> Set[datetime.date]:
+    """Return paydays from start to end. A payday on a US holiday moves to the day before."""
+    interval = config.payday_interval_days
+    one_day = datetime.timedelta(days=1)
+    scheduled = start + datetime.timedelta(days=(config.payday_anchor - start).days % interval)
+    paydays: Set[datetime.date] = set()
+    # Look one interval past the end, since a holiday can pull a payday back into range.
+    while scheduled <= end + datetime.timedelta(days=interval):
+        payday = scheduled
+        while us_hols is not None and payday in us_hols:
+            payday -= one_day
+        if start <= payday <= end:
+            paydays.add(payday)
+        scheduled += datetime.timedelta(days=interval)
+    return paydays
 
 
 def generate_calendar_css(
@@ -61,13 +82,6 @@ def generate_calendar_css(
     now = datetime.datetime.now()
     year = year or now.year
     month = month or now.month
-
-    # Paydays for 2026
-    paydays_2026: dict[int, Set[int]] = {
-        1: {2, 16, 30},2: {13, 27}, 3: {13, 27}, 4: {10, 24}, 5: {8, 22}, 6: {5, 18},
-        7: {2, 17, 31}, 8: {14, 28}, 9: {11, 18}, 10: {9, 23},
-        11: {6, 20}, 12: {4, 18, 31},
-    }
 
     # ── HOLIDAY DATA ─────────────────────────────────────────────────────────
     try:
@@ -135,6 +149,8 @@ def generate_calendar_css(
         # Grid
         cal = calendar.Calendar(firstweekday=config.first_weekday)
         month_days = cal.monthdayscalendar(yr, m)
+        last_day = calendar.monthrange(yr, m)[1]
+        paydays = get_paydays(datetime.date(yr, m, 1), datetime.date(yr, m, last_day), us_hols, config)
         today_day = now.day if is_current and yr == now.year and m == now.month else None
 
         for row_idx, week in enumerate(month_days):
@@ -147,7 +163,7 @@ def generate_calendar_css(
 
                 is_today = (day_num == today_day)
                 is_weekend = col_idx in config.weekend_columns
-                is_payday = day_num in paydays_2026.get(m, set())
+                is_payday = datetime.date(yr, m, day_num) in paydays
 
                 holiday_name = None
                 holiday_country = None
@@ -243,7 +259,9 @@ body::before {{
   transition: opacity 0.4s ease;
 }}
 
-body::before:hover {{
+/* Browsers do not support body::before:hover. The calendar is hovered when the
+   pointer is on body but not on anything inside it. */
+body:hover:not(:has(> :hover))::before {{
   opacity: {config.hover_opacity};
 }}
 """
