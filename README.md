@@ -19,7 +19,7 @@ An automated, smart calendar widget designed specifically for the [Tabliss](http
     * **Purple**: US holidays and weekend headers.
     * **Yellow Star**: Paydays.
 * **Kuwait-Specific Logic**: Configured to recognize **Friday and Saturday** as weekends.
-* **Zero-Maintenance**: GitHub Actions runs the script daily at midnight to ensure the "Today" highlight is always accurate.
+* **Zero-Maintenance**: GitHub Actions runs the script daily just after midnight Central time to ensure the "Today" highlight is always accurate.
 
 ---
 

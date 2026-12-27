@@ -2,13 +2,15 @@ name: Update SVG Calendar
 
 on:
   schedule:
-    # Runs at 00:00 UTC every day
-    - cron: '0 0 * * *'
+    # Runs at 06:10 UTC every day: 12:10 AM Central in winter, 1:10 AM in summer
+    - cron: '10 6 * * *'
   workflow_dispatch: # Allows you to run it manually for testing
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      TZ: America/Chicago  # "Today" follows Central time, not UTC
     permissions:
       contents: write  # Crucial for pushing changes back to the repo
 
